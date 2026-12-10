@@ -1,0 +1,18 @@
+Batched cuFFT spectral analysis
+  Signals: 200 x 8192 samples (1638400 samples total), seed 42
+  Sample rate: 8000 Hz, bin width: 0.9766 Hz
+  CUDA device: Tesla T4
+  [GPU] FFT 0.08 ms + peak kernel 0.05 ms = 0.12 ms
+  [CPU] FFT + peak 53.61 ms
+  Speedup (CPU time / GPU time): 429.0x
+  First 5 signals (true freq -> GPU peak / CPU peak):
+    signal 0: 2667.53 Hz -> 2667.97 Hz / 2667.97 Hz
+    signal 1: 599.22 Hz -> 599.61 Hz / 599.61 Hz
+    signal 2: 2610.92 Hz -> 2611.33 Hz / 2611.33 Hz
+    signal 3: 1710.80 Hz -> 1710.94 Hz / 1710.94 Hz
+    signal 4: 3269.11 Hz -> 3269.53 Hz / 3269.53 Hz
+  Peak detection accuracy: 200/200 within one bin of the true tone
+  GPU vs CPU peak agreement: 200/200 within one bin
+  Signal 0 peak magnitude: GPU 1790.69 vs CPU 1790.66 (rel. diff 1.74e-05)
+  Results written to results/spectral_results.csv and results/spectrum_signal0.csv
+  VERIFICATION: PASS
