@@ -1,0 +1,34 @@
+name: Build and verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-gpu:
+    runs-on: ubuntu-latest
+    container: nvidia/cuda:12.4.1-devel-ubuntu22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with nvcc
+        run: make
+      # GitHub-hosted runners have no GPU, so verify the nvcc-built binary
+      # in CPU-only mode; the GPU path is verified on a real GPU (see README).
+      - name: Run verification (CPU mode)
+        run: ./spectral_analysis 200 42 --verify --cpu
+      - name: Upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: spectral-results
+          path: results/
+
+  build-cpu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with g++
+        run: make cpu
+      - name: Run verification (CPU-only build)
+        run: ./spectral_analysis_cpu 200 42 --verify
