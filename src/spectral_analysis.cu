@@ -150,6 +150,17 @@ static CpuResult cpu_analyze(const SignalSet &s) {
 // ---------------------------------------------------------------------------
 // GPU: batched cuFFT + peak-frequency kernel
 // ---------------------------------------------------------------------------
+// GpuResult holds only plain host data, so it is defined for both builds.
+// main() declares a GpuResult variable in the CPU-only build too, where it
+// stays empty because the GPU code never runs.
+struct GpuResult {
+    std::vector<int> peak_bin;
+    std::vector<float> peak_mag;
+    std::vector<std::complex<float> > spec0;  // signal 0 spectrum (host copy)
+    double fft_ms = 0.0;
+    double kernel_ms = 0.0;
+};
+
 #ifdef __CUDACC__
 
 #define CUDA_CHECK(x) do { cudaError_t e = (x); if (e != cudaSuccess) { \
@@ -192,14 +203,6 @@ __global__ void peak_kernel(const cufftComplex *spec, int *peak_bin,
         peak_mag[sig] = s_mag[0];
     }
 }
-
-struct GpuResult {
-    std::vector<int> peak_bin;
-    std::vector<float> peak_mag;
-    std::vector<std::complex<float> > spec0;  // signal 0 spectrum (host copy)
-    double fft_ms = 0.0;
-    double kernel_ms = 0.0;
-};
 
 static bool gpu_analyze(const SignalSet &s, GpuResult &r) {
     float *d_in = nullptr;
@@ -290,8 +293,8 @@ int main(int argc, char **argv) {
     SignalSet s = generate_signals(nsignals, seed);
 
     bool have_gpu = false;
-#ifdef __CUDACC__
     GpuResult gpu;
+#ifdef __CUDACC__
     if (!cpu_only) {
         int dev = 0;
         cudaDeviceProp prop;
