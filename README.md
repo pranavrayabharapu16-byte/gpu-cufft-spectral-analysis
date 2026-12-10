@@ -75,7 +75,17 @@ Results are printed to the console and written to `results/spectral_results.csv`
 
 ## Verified results
 
-See `results/spectral_results.csv`, `results/spectrum_signal0.csv`, `results/spectrum_plot.png` and `results/run_log.txt` for the numbers from the verified run on an NVIDIA T4 GPU (Google Colab). With 200 signals of 8,192 samples and seed 42, the GPU peak detection agrees with the known tones and with the CPU reference. The exact numbers depend on the seed and signal count; see the results files for the recorded run.
+Verified on an NVIDIA Tesla T4 GPU (Google Colab, CUDA 13.0) with 200 signals of 8,192 samples (seed 42):
+
+- GPU: cuFFT 0.08 ms + peak kernel 0.05 ms = 0.12 ms
+- CPU (serial radix-2 FFT): 53.61 ms
+- Speedup: 429.0x
+- Peak detection accuracy: 200/200 within one bin (0.98 Hz) of the known loudest tone
+- GPU vs CPU peak agreement: 200/200 within one bin
+- Signal 0 peak magnitude: GPU 1790.69 vs CPU 1790.66 (relative difference 1.74e-05)
+- VERIFICATION: PASS
+
+The full console output is in `results/run_log.txt`, the per-signal results in `results/spectral_results.csv`, the signal-0 spectrum in `results/spectrum_signal0.csv`, and the spectrum plot in `results/spectrum_plot.png`.
 
 ## License
 
